@@ -4,8 +4,11 @@ The sources the pipeline currently uses, kept up to date as sources are added (l
 2026-10). All sources are public and need no API key.
 
 **Data windows** (`config/pipeline.toml` → `periods`):
-- **Climate statistics** use the most recent 15 complete calendar years, ending last year. That's
-  2011–2025 for a run in 2026.
+- **Climate statistics** use the most recent 15 complete calendar years. That's 2011–2025 for a
+  run in 2026. A year counts as complete 60 days into the next year (`rollover_lag_days`), so the
+  window rolls around March 1, after late GHCN-Daily station reports arrive. PRISM keeps
+  revising the newest year for up to 6 months, so its values for that year can still shift
+  slightly after the rollover.
 - **Trends** use the last 30 complete years (1996–2025).
 - **Record highs/lows** use each station's full record, through yesterday.
 

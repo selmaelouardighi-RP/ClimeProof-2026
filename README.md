@@ -145,8 +145,9 @@ order, so records are directly comparable. Each value has one status:
 `climeproof catalog --implemented` always lists the current set.
 
 **Climate metrics describe the recent climate**: the mean over the most recent 15 complete
-calendar years. For a run in 2026 that's **2011–2025**. The window moves forward each
-January, and every value's `period` field states the exact years it used.
+calendar years. For a run in 2026 that's **2011–2025**. The window moves forward about 60 days
+into each new year (around March 1), once late station reports for the previous year have
+arrived. Every value's `period` field states the exact years it used.
 
 Each metric comes from one of two kinds of data:
 
@@ -215,7 +216,10 @@ The reasoning behind the first iteration's scope, and what comes next:
 ## Data windows and traceability
 
 - **Recent by default.** `config/pipeline.toml` sets `periods.recent_years` (15) and
-  `periods.trend_years` (30), both ending at the last complete calendar year. Records include
+  `periods.trend_years` (30), both ending at the last complete calendar year. A year only counts
+  as complete `periods.rollover_lag_days` (60) into the next year, because the sources keep
+  revising it: GHCN-Daily station data is replaced by archive-quality data about 45–60 days
+  after each month, and PRISM re-models each day for up to 6 months. Records include
   observations up to yesterday. Each record's `run` block states the windows it used
   (`recent_period`, `trend_period`, `records_through`).
 - **Traceable values.** Every raw response is cached under `data/cache/<source>/`. Each value's
