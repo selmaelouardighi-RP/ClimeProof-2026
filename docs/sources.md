@@ -60,7 +60,10 @@ The sources the pipeline currently uses, kept up to date as sources are added (l
 ### CarbonPlan Open Climate Risk (OCR)
 - **What:** 30 m CONUS wildfire tensors derived from USFS burn probability: `bp_2011`, `bp_2047`
   (annual burn probability), `rps_2011` (risk to a generic potential structure), and others.
-  Licence: CC-BY-4.0. Docs: https://docs.carbonplan.org/ocr/
+  Licence: CC-BY-4.0.
+  - Project page: https://carbonplan.org/research/climate-risk
+  - FAQ and caveats: https://carbonplan.org/research/climate-risk-faq
+  - Technical docs: https://docs.carbonplan.org/ocr/
 - **How:** the Icechunk repository on Source Cooperative (anonymous S3), opened with
   xarray + zarr, taking the nearest 30 m cell. The **snapshot id is pinned** in config.
 - **Limitations:**
@@ -71,6 +74,8 @@ The sources the pipeline currently uses, kept up to date as sources are added (l
     not the actual building.
   - The current-conditions layer represents circa 2011. The future layer is circa 2047, from a single
     scenario.
+  - CarbonPlan's [FAQ and caveats](https://carbonplan.org/research/climate-risk-faq) list the
+    model's further limitations; read them before interpreting values for a client.
 
 ### U.S. Census Geocoder
 - **What:** address → coordinates + county FIPS. One-line endpoint, and a batch endpoint

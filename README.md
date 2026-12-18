@@ -203,10 +203,15 @@ All sources are public and need no API key. How each is queried, and its known l
 |---|---|---|---|
 | ACIS GridData: PRISM daily grid (~4 km) | heat and cold day counts, degree days, precipitation, heat-day trend, heat waves | CONUS | records |
 | ACIS StnData / MultiStnData: GHCN-Daily stations | record high and low, snowfall, snow-depth days | stations within 50 km | records |
-| CarbonPlan Open Climate Risk (30 m) | wildfire burn probability, risk to potential structures | CONUS | records |
+| [CarbonPlan Open Climate Risk](https://carbonplan.org/research/climate-risk) (30 m) | wildfire burn probability, risk to potential structures | CONUS | records |
 | U.S. Census Geocoder | address to coordinates and county FIPS | U.S. | records (location) |
 | NOAA NCEI U.S. Climate Normals 1991–2020 | long-term baseline for heat-day counts | stations within 50 km | `climeproof compare` only |
 | NASA/ORNL Daymet V4 (1 km) | independent cross-check of heat-day counts | North America, HI, PR | `climeproof compare` only |
+
+Wildfire values are modelled estimates of burn probability and of risk to a generic structure,
+not observations or a building-specific assessment. CarbonPlan's
+[FAQ and caveats](https://carbonplan.org/research/climate-risk-faq) explain what the model does
+and doesn't capture.
 
 The NOAA Normals are the latest NOAA edition (the next is due around 2031), but they describe a
 period centred on ~2005, so they serve only as a long-term reference next to the recent values.
