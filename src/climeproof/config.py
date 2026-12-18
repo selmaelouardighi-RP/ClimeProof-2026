@@ -23,7 +23,10 @@ class PipelineCfg(BaseModel):
 class PeriodsCfg(BaseModel):
     recent_years: int = Field(ge=5)
     trend_years: int = Field(ge=10)
-    end_year: int = 0  # 0 = last complete calendar year
+    end_year: int = 0  # 0 = last complete calendar year, once the rollover lag has passed
+    # Days into a new year before it counts as complete: sources keep revising the newest
+    # year for weeks (GHCN-Daily archive data ~45-60 days, PRISM re-runs out to 6 months).
+    rollover_lag_days: int = Field(default=0, ge=0, le=364)
     min_year_coverage: float = 0.9
 
     # Resolved once per run by resolve(); not read from the TOML.
@@ -35,7 +38,8 @@ class PeriodsCfg(BaseModel):
     def resolve(self, today: date) -> None:
         if self.end_year and self.end_year >= today.year:
             raise ValueError(f"periods.end_year={self.end_year} is not a complete year yet")
-        end = self.end_year or today.year - 1
+        # The window rolls forward `rollover_lag_days` into the year (60 -> around March 1).
+        end = self.end_year or (today - timedelta(days=self.rollover_lag_days)).year - 1
         self.recent_end = end
         self.recent_start = end - self.recent_years + 1
         self.trend_start = end - self.trend_years + 1

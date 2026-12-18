@@ -1,7 +1,7 @@
 # ClimeProof pipeline configuration. Change a value -> bump `pipeline.config_version`.
 
 [pipeline]
-config_version = "2026.10-b"
+config_version = "2026.12-a"
 cache_dir = "data/cache"
 user_agent = "climeproof-pipeline/0.1"
 workers = 4                       # parallel locations for HTTP-backed sources
@@ -9,14 +9,19 @@ http_timeout_s = 120
 
 [periods]
 # Metrics describe the RECENT climate: the most recent `recent_years` complete calendar
-# years, ending last year (run in Oct 2026 -> 2011-2025). The window rolls forward each
-# January. 15 years matches NOAA's 15-year "supplemental normals" convention and is long
+# years (run in Oct 2026 -> 2011-2025). The window rolls forward once `rollover_lag_days`
+# of the new year have passed, not on January 1. 15 years matches NOAA's 15-year "supplemental normals" convention and is long
 # enough for stable averages of rarer days (>= 105F), short enough to reflect today's climate.
 recent_years = 15
 # Trends need a longer record to separate signal from year-to-year noise.
 trend_years = 30
 # 0 = auto (last complete calendar year). Set e.g. 2025 only to re-create an earlier run.
 end_year = 0
+# Days into a new year before the previous year counts as complete. The sources keep revising
+# the newest year: GHCN-Daily replaces real-time station data with archive-quality data
+# ~45-60 days after each month, and PRISM re-models each day out to 6 months. 60 days lets
+# late station reports (December snow, especially) arrive, so the window rolls around March 1.
+rollover_lag_days = 60
 # Minimum fraction of years with valid data for a multi-year statistic to be reported.
 min_year_coverage = 0.9
 # Record highs/lows use each station's full period of record, through yesterday.
