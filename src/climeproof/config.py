@@ -93,6 +93,10 @@ class DaymetCfg(BaseModel):
     url: str
 
 
+class ElevationCfg(BaseModel):
+    url: str
+
+
 class OpenClimateRiskCfg(BaseModel):
     bucket: str
     prefix: str
@@ -109,6 +113,7 @@ class Settings(BaseModel):
     acis: AcisCfg
     normals: NormalsCfg
     daymet: DaymetCfg
+    elevation: ElevationCfg
     open_climate_risk: OpenClimateRiskCfg
     config_sha256: str = ""
 

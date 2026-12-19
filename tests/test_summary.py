@@ -19,6 +19,7 @@ STATION = StationRef(
     longitude=-122.31,
     elevation_m=112.5,
     distance_km=0.04,
+    elevation_diff_m=-1.6,
 )
 
 
@@ -109,6 +110,7 @@ def test_summary_shape(settings):
         "name": "SEATTLE TACOMA AIRPORT",
         "id": "USW00024233",
         "distance_km": 0.0,
+        "elevation_diff_m": -1.6,
     }
     # gaps stay visible, failures stay visible; neither carries a value or source
     assert heat["heatwave_events_per_year"] == {
@@ -155,3 +157,11 @@ def test_summarize_command_matches_in_run_summary(settings, tmp_path):
     result = CliRunner().invoke(app, ["summarize", str(full), "--out", str(out)])
     assert result.exit_code == 0, result.output
     assert json.loads(out.read_text(encoding="utf-8")) == summarize(record)
+
+
+def test_summary_location_elevation(settings):
+    record = _records(settings)[0]
+    record = record.model_copy(
+        update={"location": record.location.model_copy(update={"elevation_m": 114.1})}
+    )
+    assert summarize(record)["location"]["elevation_m"] == 114.1

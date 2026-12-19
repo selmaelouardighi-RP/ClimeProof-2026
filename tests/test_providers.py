@@ -146,8 +146,11 @@ def test_acis_station_picks_nearest_long_record_active_station(settings):
         assert payload["edate"] == "2026-10-15"  # records run through yesterday
         return {"meta": {}, "smry": [["108", "2024-07-14"], ["-31", "1989-12-22"]]}
 
-    out = AcisStationProvider(settings, FakeHttp(handler)).run_point(LOC)
+    loc = LOC.model_copy(update={"elevation_m": 10.0})
+    out = AcisStationProvider(settings, FakeHttp(handler)).run_point(loc)
     assert out["heat.record_high_f"].value == 108
+    # GOOD is at 100 ft = 30.5 m, so 20.5 m above the location
+    assert out["heat.record_high_f"].provenance.station.elevation_diff_m == 20.5
     assert out["cold.record_low_f"].value == -31
     assert out["heat.record_high_f"].provenance.station.name == "GOOD"
     assert "2024-07-14" in out["heat.record_high_f"].note

@@ -11,6 +11,7 @@ from pathlib import Path
 from . import __version__
 from .catalog import METRICS
 from .config import Settings
+from .elevation import add_elevations
 from .http import CachedHttp
 from .providers import REGISTRY, Provider
 from .schema import SCHEMA_VERSION, HazardRecord, Location, MetricValue, RunInfo, Status
@@ -26,6 +27,7 @@ def run(
     registry: dict[str, type[Provider]] | None = None,
 ) -> list[HazardRecord]:
     registry = REGISTRY if registry is None else registry
+    locations = add_elevations(locations, settings, http)  # before providers: stations use it
     results: dict[str, dict[str, MetricValue]] = {loc.id: {} for loc in locations}
 
     needed = sorted({m.provider for m in METRICS if m.provider})
@@ -90,6 +92,7 @@ LONG_COLUMNS = [
     "dataset_version",
     "station_id",
     "station_distance_km",
+    "station_elevation_diff_m",
     "retrieved_at",
     "response_sha256",
     "method",
@@ -141,6 +144,9 @@ def write_outputs(records: list[HazardRecord], out_dir: str | Path) -> dict[str,
                         "dataset_version": p.dataset_version if p else None,
                         "station_id": p.station.id if p and p.station else None,
                         "station_distance_km": p.station.distance_km if p and p.station else None,
+                        "station_elevation_diff_m": (
+                            p.station.elevation_diff_m if p and p.station else None
+                        ),
                         "retrieved_at": p.retrieved_at.isoformat() if p else None,
                         "response_sha256": p.response_sha256 if p else None,
                         "method": p.method if p else None,

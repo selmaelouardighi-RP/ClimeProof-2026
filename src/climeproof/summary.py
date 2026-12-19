@@ -19,7 +19,7 @@ from typing import Any
 from .catalog import METRICS_BY_ID
 from .schema import HazardRecord, MetricValue, Status
 
-SUMMARY_VERSION = "1"  # bump when the summary's shape changes
+SUMMARY_VERSION = "2"  # bump when the summary's shape changes (2: elevation fields)
 SINGLE_POINT_ID = "query"  # id the CLI gives a one-off `profile` location; not shown
 _OBSERVED = re.compile(r"^observed on (\S+)$")
 
@@ -54,6 +54,8 @@ def summarize(record: HazardRecord) -> dict[str, Any]:
         location["address"] = address
     if loc.county_fips:
         location["county_fips"] = loc.county_fips
+    if loc.elevation_m is not None:
+        location["elevation_m"] = loc.elevation_m
 
     run = record.run
     return {
@@ -96,6 +98,7 @@ def _metric_entry(mv: MetricValue, label: str, source: str | None) -> dict[str, 
                 ("name", station.name),
                 ("id", station.id),
                 ("distance_km", round(station.distance_km, 1)),
+                ("elevation_diff_m", station.elevation_diff_m),
             )
             if v is not None
         }

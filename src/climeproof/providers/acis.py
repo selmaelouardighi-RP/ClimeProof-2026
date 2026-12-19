@@ -218,22 +218,30 @@ def nearest_stations(
         oks = [bool(r) and test(int(r[0][:4]), int(r[1][:4])) for r in ranges]
         if not oks or not (all(oks) if require_all else any(oks)):
             continue
-        lon, lat = m["ll"]
-        dist = haversine_km(loc.latitude, loc.longitude, lat, lon)
-        if dist <= max_km:
-            out.append(
-                StationRef(
-                    id=_preferred_sid(m["sids"]),
-                    name=m.get("name"),
-                    latitude=lat,
-                    longitude=lon,
-                    distance_km=round(dist, 2),
-                    elevation_m=round(m["elev"] * FT_TO_M, 1)
-                    if m.get("elev") is not None
-                    else None,
-                )
-            )
+        ref = station_ref(loc, m)
+        if ref.distance_km <= max_km:
+            out.append(ref)
     return sorted(out, key=lambda s: (s.distance_km, s.id))
+
+
+def station_ref(loc: Location, meta: dict) -> StationRef:
+    """StationRef from ACIS station metadata (needs `ll` and `sids`), measured from `loc`."""
+    lon, lat = meta["ll"]
+    elev = round(meta["elev"] * FT_TO_M, 1) if meta.get("elev") is not None else None
+    diff = (
+        round(elev - loc.elevation_m, 1)
+        if elev is not None and loc.elevation_m is not None
+        else None
+    )
+    return StationRef(
+        id=_preferred_sid(meta["sids"]),
+        name=meta.get("name"),
+        latitude=lat,
+        longitude=lon,
+        distance_km=round(haversine_km(loc.latitude, loc.longitude, lat, lon), 2),
+        elevation_m=elev,
+        elevation_diff_m=diff,
+    )
 
 
 class AcisStationProvider(PointProvider):
@@ -343,9 +351,8 @@ class AcisSnowProvider(PointProvider):
             m = st.get("meta", {})
             if "ll" not in m or not m.get("sids"):
                 continue
-            lon, lat = m["ll"]
-            dist = haversine_km(loc.latitude, loc.longitude, lat, lon)
-            if dist > cfg.max_station_distance_km:
+            ref = station_ref(loc, m)
+            if ref.distance_km > cfg.max_station_distance_km:
                 continue
             rows = st.get("data", [])
             means = [
@@ -354,14 +361,6 @@ class AcisSnowProvider(PointProvider):
                 else None
                 for i in range(len(self.ELEMS))
             ]
-            ref = StationRef(
-                id=_preferred_sid(m["sids"]),
-                name=m.get("name"),
-                latitude=lat,
-                longitude=lon,
-                distance_km=round(dist, 2),
-                elevation_m=round(m["elev"] * FT_TO_M, 1) if m.get("elev") is not None else None,
-            )
             scored.append((ref, means))
         scored.sort(key=lambda x: (x[0].distance_km, x[0].id))
 

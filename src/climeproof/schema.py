@@ -17,7 +17,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, model_validator
 
-SCHEMA_VERSION = "0.2.0"  # 0.2: metrics computed over a recent rolling window
+SCHEMA_VERSION = "0.3.0"  # 0.3: location elevation, station elevation_diff_m
 
 
 class Status(StrEnum):
@@ -35,6 +35,9 @@ class StationRef(BaseModel):
     longitude: float
     elevation_m: float | None = None
     distance_km: float
+    # Station elevation minus location elevation; positive = station higher. None if either
+    # elevation is unknown.
+    elevation_diff_m: float | None = None
 
 
 class GridCellRef(BaseModel):
@@ -84,6 +87,8 @@ class Location(BaseModel):
     state_fips: str | None = None
     county_fips: str | None = None  # 5-digit state+county GEOID
     geocode_provenance: Provenance | None = None
+    elevation_m: float | None = None  # ground elevation at the point (USGS 3DEP)
+    elevation_provenance: Provenance | None = None
 
 
 class RunInfo(BaseModel):

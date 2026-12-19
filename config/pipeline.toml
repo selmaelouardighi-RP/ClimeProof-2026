@@ -1,7 +1,7 @@
 # ClimeProof pipeline configuration. Change a value -> bump `pipeline.config_version`.
 
 [pipeline]
-config_version = "2026.12-a"
+config_version = "2026.12-b"
 cache_dir = "data/cache"
 user_agent = "climeproof-pipeline/0.1"
 workers = 4                       # parallel locations for HTTP-backed sources
@@ -61,6 +61,11 @@ max_station_distance_km = 50
 
 [daymet]
 url = "https://daymet.ornl.gov/single-pixel/api/data"
+
+[elevation]
+# USGS Elevation Point Query Service (3DEP): ground elevation at each location, used to report
+# each station's elevation difference from the location (StationRef.elevation_diff_m).
+url = "https://epqs.nationalmap.gov/v1/json"
 
 [open_climate_risk]
 bucket = "us-west-2.opendata.source.coop"
