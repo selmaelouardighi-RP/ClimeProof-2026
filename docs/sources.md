@@ -84,6 +84,23 @@ The sources the pipeline currently uses, kept up to date as sources are added (l
   provenance, and the cache freezes results. Rural route / PO-box style addresses often fail to
   match; these go to `unplaced.csv` and need coordinates from the input dataset instead.
 
+### USGS Elevation Point Query Service (EPQS)
+- **What:** ground elevation at a point from the 3D Elevation Program (3DEP), at the best
+  resolution available there (often 1 m lidar). Public, no key. Docs:
+  https://apps.nationalmap.gov/epqs/
+- **How:** one cached request per location, before the station providers run. The result is the
+  location's `elevation_m` (with its own provenance), and each station's
+  `elevation_diff_m = station elevation − location elevation` (positive = station higher).
+- **Limitations:**
+  - Station elevations come from ACIS station metadata (feet, converted to metres), so the
+    difference mixes two sources. ACIS station metadata can carry legacy coordinates and
+    elevations from before a station moved, so `distance_km` and `elevation_diff_m` inherit
+    that error.
+  - Outside 3DEP coverage (e.g. offshore) the service answers with a plain-text error instead
+    of JSON. The location's elevation and every `elevation_diff_m` are then left empty; the
+    record is otherwise unaffected. That response is cached like any other, so rerun with
+    `--refresh` if a temporary service error was cached.
+
 ## Reference / cross-check only (`climeproof compare`)
 
 ### NOAA NCEI U.S. Climate Normals 1991–2020 (annual/seasonal)

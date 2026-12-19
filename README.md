@@ -123,8 +123,8 @@ ruff check src tests
 **Client summary.** `summary.jsonl` (or `profile --summary FILE` for one point) is derived from
 the full record and adds nothing to it. It drops `NOT_IMPLEMENTED` metrics, keeps `NO_DATA`,
 `N/A` and `ERROR` with their note, rounds values for reading, and cuts provenance down to a
-source key (listed once under `sources`) plus the station name, id and distance for
-station-based metrics. Requests, hashes and retrieval times stay in the full record.
+source key (listed once under `sources`) plus the station name, id, distance and elevation
+difference for station-based metrics. Requests, hashes and retrieval times stay in the full record.
 `climeproof summarize FILE` builds summaries from an existing `.json` / `records.jsonl` without
 rerunning anything.
 
@@ -188,11 +188,17 @@ GHCN-Daily stations served by ACIS. For each location the pipeline:
      separately, so they can come from different stations.
 3. **Returns `NO_DATA`** with a note if no station qualifies, rather than reaching farther.
 
-Station elevation is not part of the rule. A station can be much higher or lower than the
-point; each value's provenance records the station's id, name, coordinates, elevation and
-distance, and the client summary shows its name, id and distance. The distances, record
-length and missing-day limit are set under `[acis]` in `config/pipeline.toml`, and the 90 %
-under `periods.min_year_coverage`.
+Station elevation is not part of the rule, so a station can be much higher or lower than the
+point. To make that visible, every station records `elevation_diff_m`: the station's elevation
+minus the location's, in metres, so a **positive value means the station is higher**. The
+location's elevation comes from the USGS Elevation Point Query Service; if it can't be found,
+`elevation_diff_m` is left empty. ACIS station metadata can carry legacy coordinates and
+elevations, so `distance_km` and `elevation_diff_m` inherit that error.
+
+Each value's provenance records the station's id, name, coordinates, elevation, distance and
+elevation difference, and the client summary shows its name, id, distance and elevation
+difference. The distances, record length and missing-day limit are set under `[acis]` in
+`config/pipeline.toml`, and the 90 % under `periods.min_year_coverage`.
 
 ### Data sources
 
@@ -205,6 +211,7 @@ All sources are public and need no API key. How each is queried, and its known l
 | ACIS StnData / MultiStnData: GHCN-Daily stations | record high and low, snowfall, snow-depth days | stations within 50 km | records |
 | [CarbonPlan Open Climate Risk](https://carbonplan.org/research/climate-risk) (30 m) | wildfire burn probability, risk to potential structures | CONUS | records |
 | U.S. Census Geocoder | address to coordinates and county FIPS | U.S. | records (location) |
+| USGS Elevation Point Query Service (3DEP) | ground elevation at the location, for station elevation differences | U.S. and territories | records (location) |
 | NOAA NCEI U.S. Climate Normals 1991–2020 | long-term baseline for heat-day counts | stations within 50 km | `climeproof compare` only |
 | NASA/ORNL Daymet V4 (1 km) | independent cross-check of heat-day counts | North America, HI, PR | `climeproof compare` only |
 
